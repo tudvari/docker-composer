@@ -34,24 +34,23 @@
     "jsonschema": "^1.4.0"
   },
   "devDependencies": {
-    "@babel/core": "8.1.5",
     "@eslint/js": "^10.0.1",
     "globals": "^17.0.0",
-    "jest": "30.5.2",
+    "jest": "30.5.1",
     "js-yaml": "^5.0.0",
     "json-schema-to-typescript": "^16.0.0",
     "ts-jest": "^29.4.15"
   },
   "overrides": {
     "deepmerge": "^4.3.1",
-    "glob": "^10.4.0",
-    "minimatch": "^9.0.5",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8",
     "test-exclude": {
-      "glob": "^10.4.0",
-      "minimatch": "^9.0.5"
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
     },
     "@jest/transform": {
-      "glob": "^10.4.0"
+      "glob": "^14.0.6"
     }
   }
 }
