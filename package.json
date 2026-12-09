@@ -36,7 +36,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "globals": "^17.0.0",
-    "jest": "30.5.1",
+    "jest": "30.5.2",
     "js-yaml": "^5.0.0",
     "json-schema-to-typescript": "^16.0.0",
     "ts-jest": "^29.4.15"
