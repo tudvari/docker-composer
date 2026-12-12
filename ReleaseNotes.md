@@ -1,5 +1,14 @@
 # Release Notes
 
+## Version 6.0.0 (12.12.2026)
+- Update validation and TypeScript types to the current Compose Specification
+- Make the deprecated `version` field optional
+- Preserve unknown fields by default, with an opt-in strict validation mode
+- Add Compose CLI compatibility and current-spec regression tests
+
+### Breaking changes
+- Unknown fields are now accepted by default; set `allowUnknownFields: false` to reject fields outside the bundled specification.
+
 ## Version 5.2.4 (22.09.2026)
 - Update dependencies
 
@@ -9,9 +18,6 @@
 ## Version 5.2.2 (15.03.2026)
 - Update dependencies
 - Migrate from mocha to jest
-
-## Version 5.2.1 (21.12.2025)
-- Update dependencies
 
 ## Version 5.2.1 (21.12.2025)
 - Update dependencies
@@ -48,7 +54,7 @@
 ## Version 4.1.1 (27.03.2022)
 - Maintenance release, dependency updates
 
-## Version 4.1.0 23.03.2022)
+## Version 4.1.0 (23.03.2022)
 - Extending networking schema with name property. (Thanks @shoxxdj)
 - dependency updates
 

@@ -1,38 +1,44 @@
 # docker-composer
 
-Generate Docker Compose descriptor from a JSON document.
+Generate Docker Compose YAML from a JavaScript configuration object.
 
 [![Build & Test](https://github.com/tudvari/docker-composer/actions/workflows/nodejs.yml/badge.svg)](https://github.com/tudvari/docker-composer/actions/workflows/nodejs.yml)
 [![npm version](https://badge.fury.io/js/docker-composer.svg)](https://badge.fury.io/js/docker-composer)
 [![CodeQL](https://github.com/tudvari/docker-composer/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/tudvari/docker-composer/actions/workflows/codeql-analysis.yml)
 ## About the package
 
-The reason behind this package is support the Docker Compose descriptor generation from Javascript. You are able to use all Docker Compose keyword to describe your containers and services.
+Generate Docker Compose YAML from a JavaScript object. The bundled validation schema follows the current [Compose Specification](https://github.com/compose-spec/compose-spec/blob/main/schema/compose-spec.json). Docker Compose implementations may support different subsets of the specification, so validate runtime compatibility with the Compose CLI you use.
 
 
-Docker Compose Reference is [HERE](https://docs.docker.com/compose/compose-file/).
+See the [Docker Compose file reference](https://docs.docker.com/reference/compose-file/) for supported configuration.
 
-###  Changes of the Latest Release
+The top-level `version` field is optional and deprecated by Compose. It remains accepted for backward compatibility. By default, unknown fields are preserved in the generated YAML; set `allowUnknownFields: false` to reject fields not in the bundled specification. Known fields are validated in either mode.
 
-## Version 5.2.4 (22.09.2026)
-- Update dependencies
+The bundled schema is from the [Compose Specification project](https://github.com/compose-spec/compose-spec) and is licensed under Apache-2.0; see `licenses/compose-spec-LICENSE`.
 
-## Version 5.2.3 (26.03.2026)
-- Update dependencies
+### Version 6.0.0
 
-## Version 5.2.2 (15.03.2026)
-- Update dependencies
-- Migrate from mocha to jest
-
-You can find all Release Notes [HERE](https://github.com/tudvari/docker-composer/blob/master/ReleaseNotes.md).
+This major release updates validation and TypeScript definitions to the current Compose Specification. The deprecated top-level `version` field is optional, and unknown fields are preserved by default. See the [release notes](https://github.com/tudvari/docker-composer/blob/master/ReleaseNotes.md) for details.
 
 ## Usage
 
 ```javascript
+const composer = require('docker-composer');
+const inputJSON = {
+  services: {
+    web: {
+      image: 'nginx:latest',
+      ports: ['8080:80'],
+    },
+  },
+};
 
-  const composer = require('docker-composer');
-    .
-  const generatedYML = composer.generate(inputJSON);
+const generatedYML = composer.generate(inputJSON);
+
+// Optional: reject fields outside the bundled Compose Specification.
+const strictlyValidatedYML = composer.generate(inputJSON, {
+  allowUnknownFields: false,
+});
 ```
 
 ## Full Example
@@ -41,41 +47,38 @@ You can find all Release Notes [HERE](https://github.com/tudvari/docker-composer
 
 ```json
 {
-"version" : "3",
-"services" :
-    {
-        "nginx" : {
-            "ports" : [
-                "80"
-                        ],
-            "image" : "nginx:latest"
-        },
-        "http" : {
-            "ports" : [
-                "443"
-            ],
-            "image" : "apache:latest"
-        }
+  "services": {
+    "nginx": {
+      "ports": ["80"],
+      "image": "nginx:latest"
+    },
+    "http": {
+      "ports": ["443"],
+      "image": "apache:latest"
     }
+  }
 }
 ```
 ### Result
 ```yml
 ---
-  version: "3"
   services:
     nginx:
       ports:
-      - "80"
+        - "80"
       image: "nginx:latest"
     http:
       ports:
-      - "443"
-      image: "nginx:latest"
+        - "443"
+      image: "apache:latest"
 ```
 
 ### License
 
 Copyright (c) 2015 Tibor Udvari. Released under the MIT license. See [LICENSE](https://github.com/tudvari/docker-composer/blob/master/LICENSE) for details.
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/tudvari/docker-composer/blob/master/CONTRIBUTING.md) for development setup, checks, and contribution guidance.
 
 
