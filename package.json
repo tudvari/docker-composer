@@ -1,12 +1,20 @@
 {
   "name": "docker-composer",
-  "version": "5.2.4",
+  "version": "6.0.0",
   "description": "Library for generating docker-compose.yml from JSON.",
   "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib/",
+    "schema.json",
+    "licenses/compose-spec-LICENSE"
+  ],
   "scripts": {
     "generate-ts-types": "node ./scripts/compile-ts-types.js",
     "test": "jest --config jest.config.cjs",
-    "linter": "npx eslint *.js tests/*.js"
+    "linter": "eslint ."
   },
   "keywords": [
     "docker",
@@ -30,11 +38,12 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "json2yaml": "^1.1.0",
-    "jsonschema": "^1.4.0"
+    "ajv": "^8.20.0",
+    "json2yaml": "^1.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
     "globals": "^17.0.0",
     "jest": "30.5.2",
     "js-yaml": "^5.0.0",

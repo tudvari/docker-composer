@@ -1,25 +1,42 @@
 name: Build & Test
 
-on: [push]
+on:
+  push:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-
+  test:
+    name: Node ${{ matrix.node-version }}
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
+    env:
+      CI: true
     strategy:
+      fail-fast: false
       matrix:
         node-version: [22, 24, 26]
 
     steps:
-    - uses: actions/checkout@v5
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v6
-      with:
-        node-version: ${{ matrix.node-version }}
-    - run: npm install
-    - run: npm run build --if-present
-    - run: npm test
-    - run: npm run linter   
-      env:
-        CI: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Check Docker Compose
+        run: docker compose version
+      - run: npm ci
+      - name: Check generated TypeScript declarations
+        run: |
+          npm run generate-ts-types
+          git diff --exit-code -- index.d.ts
+      - run: npm test
+      - run: npm run linter
