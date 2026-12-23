@@ -4,7 +4,7 @@ Generate Docker Compose YAML from a JavaScript configuration object.
 
 [![Build & Test](https://github.com/tudvari/docker-composer/actions/workflows/nodejs.yml/badge.svg)](https://github.com/tudvari/docker-composer/actions/workflows/nodejs.yml)
 [![npm version](https://badge.fury.io/js/docker-composer.svg)](https://badge.fury.io/js/docker-composer)
-[![CodeQL](https://github.com/tudvari/docker-composer/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/tudvari/docker-composer/actions/workflows/codeql-analysis.yml)
+
 ## About the package
 
 Generate Docker Compose YAML from a JavaScript object. The bundled validation schema follows the current [Compose Specification](https://github.com/compose-spec/compose-spec/blob/main/schema/compose-spec.json). Docker Compose implementations may support different subsets of the specification, so validate runtime compatibility with the Compose CLI you use.
