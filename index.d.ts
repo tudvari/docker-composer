@@ -14,18 +14,22 @@ export type Include =
       /**
        * Path to the Compose application or sub-project files to include.
        */
-      path?: string | ListOfStrings;
+      path?: StringOrList;
       /**
        * Path to the environment files to use to define default values when interpolating variables in the Compose files being parsed.
        */
-      env_file?: string | ListOfStrings;
+      env_file?: StringOrList;
       /**
        * Path to resolve relative paths set in the Compose file
        */
       project_directory?: string;
     };
 /**
- * A list of string values.
+ * Either a single string or a list of strings.
+ */
+export type StringOrList = string | ListOfStrings;
+/**
+ * A list of unique string values.
  *
  * Items: A string value in the list.
  */
@@ -33,14 +37,16 @@ export type ListOfStrings = string[];
 /**
  * Configuration for a service.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+ * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
  */
 export type Service = ContainerSpec &
   WorkloadSpec & {
     deploy?: Deployment;
     develop?: Development;
-    profiles?: ListOfStrings9;
+    /**
+     * List of profiles for this service. When profiles are specified, services are only started when the profile is activated.
+     */
+    profiles?: ListOfStrings;
     /**
      * Restart policy for the service container. Options include: 'no', 'always', 'on-failure', and 'unless-stopped'.
      */
@@ -67,14 +73,12 @@ export type Service = ContainerSpec &
        */
       options?: {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^.+$".
+         * This interface was referenced via the `patternProperty` "^.+$".
          */
         [k: string]: string | number | boolean | (string | number | boolean)[];
       };
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
+       * This interface was referenced via the `patternProperty` "^x-".
        */
       [k: string]: unknown;
     };
@@ -108,32 +112,40 @@ export type Service = ContainerSpec &
     /**
      * Commands to run after the container starts. If any command fails, the container stops.
      */
-    post_start?: ServiceHook1[];
+    post_start?: ServiceHook[];
     /**
      * Commands to run before the container stops. If any command fails, the container stop is aborted.
      */
-    pre_stop?: ServiceHook1[];
-    [k: string]: unknown;
+    pre_stop?: ServiceHook[];
   };
 /**
  * Either a dictionary mapping keys to values, or a list of strings.
  */
 export type ListOrDict =
+  /**
+   * A dictionary mapping keys to values.
+   */
   | {
       /**
        * Value for the key, which can be a string, number, boolean, or null.
        *
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` ".+".
+       * This interface was referenced via the `patternProperty` ".+".
        */
       [k: string]: string | number | boolean | null;
     }
   | string[];
 /**
- * Grant access to Configs on a per-service basis.
+ * Command to run in the container, which can be specified as a string (shell form) or array (exec form).
+ */
+export type Command = null | string | string[];
+/**
+ * Configuration for service configs or secrets, defining how they are mounted in the container.
  */
 export type ServiceConfigOrSecret = (
   | string
+  /**
+   * Detailed configuration for a config or secret.
+   */
   | {
       /**
        * Name of the config or secret as defined in the top-level configs or secrets section.
@@ -156,114 +168,76 @@ export type ServiceConfigOrSecret = (
        */
       mode?: number | string;
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
+       * This interface was referenced via the `patternProperty` "^x-".
        */
       [k: string]: unknown;
     }
 )[];
-/**
- * Add rules to the cgroup allowed devices list.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings1 = string[];
-/**
- * List of capabilities the GPU needs to have (e.g., 'compute', 'utility').
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings2 = string[];
-/**
- * List of specific GPU device IDs to use.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings3 = string[];
-/**
- * A list of unique string values.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings4 = string[];
-/**
- * A list of unique string values.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings5 = string[];
-/**
- * A list of unique string values.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings6 = string[];
-/**
- * Grant access to Secrets on a per-service basis.
- */
-export type ServiceConfigOrSecret1 = (
+export type EnvFile =
   | string
-  | {
+  | (
+      | string
       /**
-       * Name of the config or secret as defined in the top-level configs or secrets section.
+       * Detailed configuration for an environment file.
        */
-      source?: string;
-      /**
-       * Path in the container where the config or secret will be mounted. Defaults to /<source> for configs and /run/secrets/<source> for secrets.
-       */
-      target?: string;
-      /**
-       * UID of the file in the container. Default is 0 (root).
-       */
-      uid?: string;
-      /**
-       * GID of the file in the container. Default is 0 (root).
-       */
-      gid?: string;
-      /**
-       * File permission mode inside the container, in octal. Default is 0444 for configs and 0400 for secrets.
-       */
-      mode?: number | string;
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
-       */
-      [k: string]: unknown;
-    }
-)[];
+      | {
+          /**
+           * Path to the environment file.
+           */
+          path: string;
+          /**
+           * Format attribute lets you to use an alternative file formats for env_file. When not set, env_file is parsed according to Compose rules.
+           */
+          format?: string;
+          /**
+           * Whether the file is required. If true and the file doesn't exist, an error will be raised.
+           */
+          required?: boolean | string;
+        }
+    )[];
+export type LabelFile = string | string[];
 /**
- * Secrets to expose to the build. These are accessible at build-time.
+ * Additional hostnames to be defined in the container's /etc/hosts file.
  */
-export type ServiceConfigOrSecret2 = (
-  | string
+export type ExtraHosts =
+  /**
+   * list mapping hostnames to IP addresses.
+   */
   | {
       /**
-       * Name of the config or secret as defined in the top-level configs or secrets section.
+       * This interface was referenced via the `patternProperty` ".+".
        */
-      source?: string;
-      /**
-       * Path in the container where the config or secret will be mounted. Defaults to /<source> for configs and /run/secrets/<source> for secrets.
-       */
-      target?: string;
-      /**
-       * UID of the file in the container. Default is 0 (root).
-       */
-      uid?: string;
-      /**
-       * GID of the file in the container. Default is 0 (root).
-       */
-      gid?: string;
-      /**
-       * File permission mode inside the container, in octal. Default is 0444 for configs and 0400 for secrets.
-       */
-      mode?: number | string;
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
-       */
-      [k: string]: unknown;
+      [k: string]: string | string[];
     }
-)[];
+  | string[];
+export type Gpus =
+  /**
+   * Use all available GPUs.
+   */
+  | "all"
+  | {
+      /**
+       * List of capabilities the GPU needs to have (e.g., 'compute', 'utility').
+       */
+      capabilities?: ListOfStrings;
+      /**
+       * Number of GPUs to use.
+       */
+      count?: string | number;
+      /**
+       * List of specific GPU device IDs to use.
+       */
+      device_ids?: ListOfStrings;
+      /**
+       * GPU driver to use (e.g., 'nvidia').
+       */
+      driver?: string;
+      /**
+       * Driver-specific options for the GPU.
+       */
+      options?: ListOrDict;
+      [k: string]: unknown;
+    }[];
 /**
  * Deployment configuration for the service.
  */
@@ -281,19 +255,9 @@ export type Deployment = {
    */
   replicas?: number | string;
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Labels to apply to the service.
    */
-  labels?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  labels?: ListOrDict;
   /**
    * Configuration for rolling back a service update.
    */
@@ -323,8 +287,7 @@ export type Deployment = {
      */
     order?: "start-first" | "stop-first";
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
@@ -357,8 +320,7 @@ export type Deployment = {
      */
     order?: "start-first" | "stop-first";
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
@@ -383,8 +345,7 @@ export type Deployment = {
        */
       pids?: number | string;
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
+       * This interface was referenced via the `patternProperty` "^x-".
        */
       [k: string]: unknown;
     };
@@ -400,17 +361,21 @@ export type Deployment = {
        * Reservation on the amount of memory a container can allocate (e.g., '1g', '1024m').
        */
       memory?: string;
+      /**
+       * User-defined resources to reserve.
+       */
       generic_resources?: GenericResources;
+      /**
+       * Device reservations for the container.
+       */
       devices?: Devices;
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
+       * This interface was referenced via the `patternProperty` "^x-".
        */
       [k: string]: unknown;
     };
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
@@ -435,8 +400,7 @@ export type Deployment = {
      */
     window?: string;
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
@@ -457,8 +421,7 @@ export type Deployment = {
        */
       spread?: string;
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
+       * This interface was referenced via the `patternProperty` "^x-".
        */
       [k: string]: unknown;
     }[];
@@ -467,19 +430,17 @@ export type Deployment = {
      */
     max_replicas_per_node?: number | string;
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
+   * This interface was referenced via the `patternProperty` "^x-".
    */
   [k: string]: unknown;
 } | null;
 /**
- * User-defined resources to reserve.
+ * User-defined resources for services, allowing services to reserve specialized hardware resources.
  */
 export type GenericResources = {
   /**
@@ -495,60 +456,41 @@ export type GenericResources = {
      */
     value?: number | string;
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
+   * This interface was referenced via the `patternProperty` "^x-".
    */
   [k: string]: unknown;
 }[];
 /**
- * A list of unique string values.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings7 = string[];
-/**
- * A list of unique string values.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings8 = string[];
-/**
- * Device reservations for the container.
+ * Device reservations for containers, allowing services to access specific hardware devices.
  */
 export type Devices = {
-  capabilities: ListOfStrings7;
+  /**
+   * List of capabilities the device needs to have (e.g., 'gpu', 'compute', 'utility').
+   */
+  capabilities: ListOfStrings;
   /**
    * Number of devices of this type to reserve.
    */
   count?: string | number;
-  device_ids?: ListOfStrings8;
+  /**
+   * List of specific device IDs to reserve.
+   */
+  device_ids?: ListOfStrings;
   /**
    * Device driver to use (e.g., 'nvidia').
    */
   driver?: string;
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Driver-specific options for the device.
    */
-  options?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  options?: ListOrDict;
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
+   * This interface was referenced via the `patternProperty` "^x-".
    */
   [k: string]: unknown;
 }[];
@@ -563,11 +505,11 @@ export type Development = {
     /**
      * Patterns to exclude from watching.
      */
-    ignore?: string | ListOfStrings;
+    ignore?: StringOrList;
     /**
      * Patterns to include in watching.
      */
-    include?: string | ListOfStrings;
+    include?: StringOrList;
     /**
      * Path to watch for changes.
      */
@@ -580,29 +522,24 @@ export type Development = {
      * Target path in the container for sync operations.
      */
     target?: string;
+    /**
+     * Command to execute when a change is detected and action is sync+exec.
+     */
     exec?: ServiceHook;
     /**
      * Ensure that an initial synchronization is done before starting watch mode for sync+x triggers
      */
     initial_sync?: boolean;
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   }[];
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
+   * This interface was referenced via the `patternProperty` "^x-".
    */
   [k: string]: unknown;
 } | null;
-/**
- * A list of unique string values.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings9 = string[];
 /**
  * Configuration for a pre_start init container, run to completion before the service container starts. Accepts the full container specification; per #656, attributes not set explicitly are inherited from the service: collection attributes are completed by the hook's declarations (which win on conflicts), scalar attributes are replaced.
  */
@@ -611,13 +548,11 @@ export type PreStartHook = ContainerSpec & {
    * When true, the hook runs once per service replica instead of once per service.
    */
   per_replica?: boolean | string;
-  [k: string]: unknown;
 };
 /**
  * Network configuration for the Compose application.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+ * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
  */
 export type Network = {
   /**
@@ -633,8 +568,7 @@ export type Network = {
    */
   driver_opts?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.+$".
+     * This interface was referenced via the `patternProperty` "^.+$".
      */
     [k: string]: string | number;
   };
@@ -667,14 +601,12 @@ export type Network = {
        */
       aux_addresses?: {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^.+$".
+         * This interface was referenced via the `patternProperty` "^.+$".
          */
         [k: string]: string;
       };
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
+       * This interface was referenced via the `patternProperty` "^x-".
        */
       [k: string]: unknown;
     }[];
@@ -683,14 +615,12 @@ export type Network = {
      */
     options?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^.+$".
+       * This interface was referenced via the `patternProperty` "^.+$".
        */
       [k: string]: string;
     };
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
@@ -702,13 +632,12 @@ export type Network = {
     | string
     | {
         /**
-         * @deprecated
          * Specifies the name of the external network. Deprecated: use the 'name' property instead.
+         * @deprecated
          */
         name?: string;
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
+         * This interface was referenced via the `patternProperty` "^x-".
          */
         [k: string]: unknown;
       };
@@ -729,30 +658,18 @@ export type Network = {
    */
   attachable?: boolean | string;
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Add metadata to the network using labels.
    */
-  labels?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  labels?: ListOrDict;
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
+   * This interface was referenced via the `patternProperty` "^x-".
    */
   [k: string]: unknown;
 } | null;
 /**
  * Volume configuration for the Compose application.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+ * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
  */
 export type Volume = {
   /**
@@ -768,8 +685,7 @@ export type Volume = {
    */
   driver_opts?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.+$".
+     * This interface was referenced via the `patternProperty` "^.+$".
      */
     [k: string]: string | number;
   };
@@ -781,45 +697,35 @@ export type Volume = {
     | string
     | {
         /**
-         * @deprecated
          * Specifies the name of the external volume. Deprecated: use the 'name' property instead.
+         * @deprecated
          */
         name?: string;
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
+         * This interface was referenced via the `patternProperty` "^x-".
          */
         [k: string]: unknown;
       };
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Add metadata to the volume using labels.
    */
-  labels?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  labels?: ListOrDict;
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
+   * This interface was referenced via the `patternProperty` "^x-".
    */
   [k: string]: unknown;
 } | null;
 /**
  * Configuration for a job. Jobs are containers that run to completion.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+ * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
  */
 export type Job = ContainerSpec &
   WorkloadSpec & {
-    profiles?: ListOfStrings10;
+    /**
+     * List of profiles for this job. When profiles are specified, the job is only active when the profile is activated.
+     */
+    profiles?: ListOfStrings;
     /**
      * Extend another job, in the current file or another file.
      */
@@ -838,9 +744,20 @@ export type Job = ContainerSpec &
     /**
      * Trigger conditions for the job. At least one trigger attribute must be declared. Setting manual to false forbids manual execution by an explicit run command.
      */
-    triggers: {
-      [k: string]: unknown;
-    } & {
+    triggers: (
+      | {
+          /**
+           * Whether the job can be triggered manually by an explicit run command. Defaults to true; an explicit false forbids manual execution.
+           */
+          manual: boolean | string;
+        }
+      | {
+          /**
+           * List of schedules for the job.
+           */
+          schedule: (string | Schedule)[];
+        }
+    ) & {
       /**
        * Whether the job can be triggered manually by an explicit run command. Defaults to true; an explicit false forbids manual execution.
        */
@@ -850,27 +767,19 @@ export type Job = ContainerSpec &
        */
       schedule?: (string | Schedule)[];
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^x-".
+       * This interface was referenced via the `patternProperty` "^x-".
        */
       [k: string]: unknown;
     };
-    [k: string]: unknown;
   };
-/**
- * A list of unique string values.
- *
- * Items: A string value in the list.
- */
-export type ListOfStrings10 = string[];
 
 /**
  * The Compose file is a YAML file defining a multi-containers based application.
  */
 export interface ComposeSpecification {
   /**
-   * @deprecated
    * declared for backward compatibility, ignored. Please remove it.
+   * @deprecated
    */
   version?: string;
   /**
@@ -982,7 +891,10 @@ export interface ContainerSpec {
   /**
    * Override the default command declared by the container image, for example 'CMD' in Dockerfile.
    */
-  command?: null | string | string[];
+  command?: Command;
+  /**
+   * Grant access to Configs on a per-service basis.
+   */
   configs?: ServiceConfigOrSecret;
   /**
    * Number of usable CPUs.
@@ -1037,12 +949,14 @@ export interface ContainerSpec {
      */
     registry?: string;
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
-  device_cgroup_rules?: ListOfStrings1;
+  /**
+   * Add rules to the cgroup allowed devices list.
+   */
+  device_cgroup_rules?: ListOfStrings;
   /**
    * List of device mappings for the container.
    */
@@ -1062,8 +976,7 @@ export interface ContainerSpec {
          */
         permissions?: string;
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
+         * This interface was referenced via the `patternProperty` "^x-".
          */
         [k: string]: unknown;
       }
@@ -1071,7 +984,7 @@ export interface ContainerSpec {
   /**
    * Custom DNS servers to set for the service container.
    */
-  dns?: string | ListOfStrings;
+  dns?: StringOrList;
   /**
    * Custom DNS options to be passed to the container's DNS resolver.
    */
@@ -1079,7 +992,7 @@ export interface ContainerSpec {
   /**
    * Custom DNS search domains to set on the service container.
    */
-  dns_search?: string | ListOfStrings;
+  dns_search?: StringOrList;
   /**
    * Custom domain name to use for the service container.
    */
@@ -1087,91 +1000,27 @@ export interface ContainerSpec {
   /**
    * Override the default entrypoint declared by the container image, for example 'ENTRYPOINT' in Dockerfile.
    */
-  entrypoint?: null | string | string[];
+  entrypoint?: Command;
   /**
    * Add environment variables from a file or multiple files. Can be a single file path or a list of file paths.
    */
-  env_file?:
-    | string
-    | (
-        | string
-        | {
-            /**
-             * Path to the environment file.
-             */
-            path: string;
-            /**
-             * Format attribute lets you to use an alternative file formats for env_file. When not set, env_file is parsed according to Compose rules.
-             */
-            format?: string;
-            /**
-             * Whether the file is required. If true and the file doesn't exist, an error will be raised.
-             */
-            required?: boolean | string;
-          }
-      )[];
+  env_file?: EnvFile;
   /**
    * Add metadata to containers using files containing Docker labels.
    */
-  label_file?: string | string[];
+  label_file?: LabelFile;
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Add environment variables. You can use either an array or a list of KEY=VAL pairs.
    */
-  environment?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  environment?: ListOrDict;
   /**
    * Add hostname mappings to the container network interface configuration.
    */
-  extra_hosts?:
-    | {
-        /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | string[];
-      }
-    | string[];
+  extra_hosts?: ExtraHosts;
   /**
    * Define GPU devices to use. Can be set to 'all' to use all GPUs, or a list of specific GPU devices.
    */
-  gpus?:
-    | "all"
-    | {
-        capabilities?: ListOfStrings2;
-        /**
-         * Number of GPUs to use.
-         */
-        count?: string | number;
-        device_ids?: ListOfStrings3;
-        /**
-         * GPU driver to use (e.g., 'nvidia').
-         */
-        driver?: string;
-        /**
-         * Either a dictionary mapping keys to values, or a list of strings.
-         */
-        options?:
-          | {
-              /**
-               * Value for the key, which can be a string, number, boolean, or null.
-               *
-               * This interface was referenced by `undefined`'s JSON-Schema definition
-               * via the `patternProperty` ".+".
-               */
-              [k: string]: string | number | boolean | null;
-            }
-          | string[];
-        [k: string]: unknown;
-      }[];
+  gpus?: Gpus;
   /**
    * Add additional groups which user inside the container should be member of.
    */
@@ -1197,19 +1046,9 @@ export interface ContainerSpec {
    */
   isolation?: string;
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Add metadata to containers using Docker labels. You can use either an array or a list.
    */
-  labels?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  labels?: ListOrDict;
   /**
    * Logging configuration for the service.
    */
@@ -1223,14 +1062,12 @@ export interface ContainerSpec {
      */
     options?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^.+$".
+       * This interface was referenced via the `patternProperty` "^.+$".
        */
       [k: string]: string | number | null;
     };
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^x-".
+     * This interface was referenced via the `patternProperty` "^x-".
      */
     [k: string]: unknown;
   };
@@ -1262,11 +1099,10 @@ export interface ContainerSpec {
    * AI Models to use, referencing entries under the top-level models key.
    */
   models?:
-    | ListOfStrings4
+    | ListOfStrings
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+         * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
          */
         [k: string]: {
           /**
@@ -1278,8 +1114,7 @@ export interface ContainerSpec {
            */
           model_var?: string;
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^x-".
+           * This interface was referenced via the `patternProperty` "^x-".
            */
           [k: string]: unknown;
         } | null;
@@ -1288,14 +1123,16 @@ export interface ContainerSpec {
    * Networks to join, referencing entries under the top-level networks key. Can be a list of network names or a mapping of network name to network configuration.
    */
   networks?:
-    | ListOfStrings4
+    | ListOfStrings
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+         * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
          */
         [k: string]: {
-          aliases?: ListOfStrings5;
+          /**
+           * Alternative hostnames for this service on the network.
+           */
+          aliases?: ListOfStrings;
           /**
            * Interface network name used to connect to network
            */
@@ -1308,7 +1145,10 @@ export interface ContainerSpec {
            * Specify a static IPv6 address for this service on this network.
            */
           ipv6_address?: string;
-          link_local_ips?: ListOfStrings6;
+          /**
+           * List of link-local IPs.
+           */
+          link_local_ips?: ListOfStrings;
           /**
            * Specify a MAC address for this service on this network.
            */
@@ -1318,8 +1158,7 @@ export interface ContainerSpec {
            */
           driver_opts?: {
             /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` "^.+$".
+             * This interface was referenced via the `patternProperty` "^.+$".
              */
             [k: string]: string | number;
           };
@@ -1336,8 +1175,7 @@ export interface ContainerSpec {
            */
           use_service_name_alias?: boolean | string;
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^x-".
+           * This interface was referenced via the `patternProperty` "^x-".
            */
           [k: string]: unknown;
         } | null;
@@ -1390,21 +1228,14 @@ export interface ContainerSpec {
    * Size of /dev/shm. A string value can use suffix like '2g' for 2 gigabytes.
    */
   shm_size?: number | string;
-  secrets?: ServiceConfigOrSecret1;
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Grant access to Secrets on a per-service basis.
    */
-  sysctls?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  secrets?: ServiceConfigOrSecret;
+  /**
+   * Kernel parameters to set in the container. You can use either an array or a list.
+   */
+  sysctls?: ListOrDict;
   /**
    * Time to wait for the container to stop gracefully before sending SIGKILL (e.g., '1s', '1m30s').
    */
@@ -1418,15 +1249,17 @@ export interface ContainerSpec {
    */
   storage_opt?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.+$".
+     * This interface was referenced via the `patternProperty` "^.+$".
      */
     [k: string]: string | number | null;
   };
   /**
    * Mount a temporary filesystem (tmpfs) into the container. Can be a single value or a list.
    */
-  tmpfs?: string | ListOfStrings;
+  tmpfs?: StringOrList;
+  /**
+   * Override the default ulimits for a container.
+   */
   ulimits?: Ulimits;
   /**
    * Set the initial umask for the container process. When omitted or null, no mask is set and the runtime's own behavior applies; an explicit 0 masks no permission bits.
@@ -1495,8 +1328,7 @@ export interface ContainerSpec {
            */
           selinux?: "z" | "Z";
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^x-".
+           * This interface was referenced via the `patternProperty` "^x-".
            */
           [k: string]: unknown;
         };
@@ -1505,19 +1337,9 @@ export interface ContainerSpec {
          */
         volume?: {
           /**
-           * Either a dictionary mapping keys to values, or a list of strings.
+           * Labels to apply to the volume.
            */
-          labels?:
-            | {
-                /**
-                 * Value for the key, which can be a string, number, boolean, or null.
-                 *
-                 * This interface was referenced by `undefined`'s JSON-Schema definition
-                 * via the `patternProperty` ".+".
-                 */
-                [k: string]: string | number | boolean | null;
-              }
-            | string[];
+          labels?: ListOrDict;
           /**
            * Flag to disable copying of data from a container when a volume is created.
            */
@@ -1527,8 +1349,7 @@ export interface ContainerSpec {
            */
           subpath?: string;
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^x-".
+           * This interface was referenced via the `patternProperty` "^x-".
            */
           [k: string]: unknown;
         };
@@ -1545,8 +1366,7 @@ export interface ContainerSpec {
            */
           mode?: number | string;
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^x-".
+           * This interface was referenced via the `patternProperty` "^x-".
            */
           [k: string]: unknown;
         };
@@ -1559,14 +1379,12 @@ export interface ContainerSpec {
            */
           subpath?: string;
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^x-".
+           * This interface was referenced via the `patternProperty` "^x-".
            */
           [k: string]: unknown;
         };
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
+         * This interface was referenced via the `patternProperty` "^x-".
          */
         [k: string]: unknown;
       }
@@ -1612,14 +1430,11 @@ export interface BlkioWeight {
   weight?: number | string;
 }
 /**
- * Override the default ulimits for a container.
+ * Container ulimit options, controlling resource limits for processes inside the container.
  */
 export interface Ulimits {
   /**
    * This interface was referenced by `Ulimits`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-z]+$".
-   *
-   * This interface was referenced by `Ulimits1`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z]+$".
    */
   [k: string]:
@@ -1635,8 +1450,7 @@ export interface Ulimits {
          */
         soft: number | string;
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
+         * This interface was referenced via the `patternProperty` "^x-".
          */
         [k: string]: unknown;
       };
@@ -1668,47 +1482,17 @@ export interface WorkloadSpec {
          */
         entitlements?: string[];
         /**
-         * Either a dictionary mapping keys to values, or a list of strings.
+         * Build-time variables, specified as a map or a list of KEY=VAL pairs.
          */
-        args?:
-          | {
-              /**
-               * Value for the key, which can be a string, number, boolean, or null.
-               *
-               * This interface was referenced by `undefined`'s JSON-Schema definition
-               * via the `patternProperty` ".+".
-               */
-              [k: string]: string | number | boolean | null;
-            }
-          | string[];
+        args?: ListOrDict;
         /**
-         * Either a dictionary mapping keys to values, or a list of strings.
+         * SSH agent socket or keys to expose to the build. Format is either a string or a list of 'default|<id>[=<socket>|<key>[,<key>]]'.
          */
-        ssh?:
-          | {
-              /**
-               * Value for the key, which can be a string, number, boolean, or null.
-               *
-               * This interface was referenced by `undefined`'s JSON-Schema definition
-               * via the `patternProperty` ".+".
-               */
-              [k: string]: string | number | boolean | null;
-            }
-          | string[];
+        ssh?: ListOrDict;
         /**
-         * Either a dictionary mapping keys to values, or a list of strings.
+         * Labels to apply to the built image.
          */
-        labels?:
-          | {
-              /**
-               * Value for the key, which can be a string, number, boolean, or null.
-               *
-               * This interface was referenced by `undefined`'s JSON-Schema definition
-               * via the `patternProperty` ".+".
-               */
-              [k: string]: string | number | boolean | null;
-            }
-          | string[];
+        labels?: ListOrDict;
         /**
          * List of sources the image builder should use for cache resolution
          */
@@ -1724,21 +1508,11 @@ export interface WorkloadSpec {
         /**
          * Do not use build cache for the specified stages.
          */
-        no_cache_filter?: string | ListOfStrings;
+        no_cache_filter?: StringOrList;
         /**
-         * Either a dictionary mapping keys to values, or a list of strings.
+         * Additional build contexts to use, specified as a map of name to context path or URL.
          */
-        additional_contexts?:
-          | {
-              /**
-               * Value for the key, which can be a string, number, boolean, or null.
-               *
-               * This interface was referenced by `undefined`'s JSON-Schema definition
-               * via the `patternProperty` ".+".
-               */
-              [k: string]: string | number | boolean | null;
-            }
-          | string[];
+        additional_contexts?: ListOrDict;
         /**
          * Network mode to use for the build. Options include 'default', 'none', 'host', or a network name.
          */
@@ -1766,15 +1540,7 @@ export interface WorkloadSpec {
         /**
          * Add hostname mappings for the build container.
          */
-        extra_hosts?:
-          | {
-              /**
-               * This interface was referenced by `undefined`'s JSON-Schema definition
-               * via the `patternProperty` ".+".
-               */
-              [k: string]: string | string[];
-            }
-          | string[];
+        extra_hosts?: ExtraHosts;
         /**
          * Container isolation technology to use for the build process.
          */
@@ -1783,19 +1549,24 @@ export interface WorkloadSpec {
          * Give extended privileges to the build container.
          */
         privileged?: boolean | string;
-        secrets?: ServiceConfigOrSecret2;
+        /**
+         * Secrets to expose to the build. These are accessible at build-time.
+         */
+        secrets?: ServiceConfigOrSecret;
         /**
          * Additional tags to apply to the built image.
          */
         tags?: string[];
-        ulimits?: Ulimits1;
+        /**
+         * Override the default ulimits for the build container.
+         */
+        ulimits?: Ulimits;
         /**
          * Platforms to build for, e.g., 'linux/amd64', 'linux/arm64', or 'windows/amd64'.
          */
         platforms?: string[];
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
+         * This interface was referenced via the `patternProperty` "^x-".
          */
         [k: string]: unknown;
       };
@@ -1803,11 +1574,10 @@ export interface WorkloadSpec {
    * Express dependency between services. Service dependencies cause services to be started in dependency order. The dependent service will wait for the dependency to be ready before starting.
    */
   depends_on?:
-    | ListOfStrings4
+    | ListOfStrings
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+         * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
          */
         [k: string]: {
           /**
@@ -1823,12 +1593,14 @@ export interface WorkloadSpec {
            */
           condition: "service_started" | "service_healthy" | "service_completed_successfully";
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^x-".
+           * This interface was referenced via the `patternProperty` "^x-".
            */
           [k: string]: unknown;
         };
       };
+  /**
+   * Configure a health check for the container to monitor its health status.
+   */
   healthcheck?: Healthcheck;
   /**
    * Expose container ports. Short format ([HOST:]CONTAINER[/PROTOCOL]).
@@ -1866,8 +1638,7 @@ export interface WorkloadSpec {
          */
         app_protocol?: string;
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
+         * This interface was referenced via the `patternProperty` "^x-".
          */
         [k: string]: unknown;
       }
@@ -1891,37 +1662,7 @@ export interface WorkloadSpec {
   [k: string]: unknown;
 }
 /**
- * Override the default ulimits for the build container.
- */
-export interface Ulimits1 {
-  /**
-   * This interface was referenced by `Ulimits`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-z]+$".
-   *
-   * This interface was referenced by `Ulimits1`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-z]+$".
-   */
-  [k: string]:
-    | number
-    | string
-    | {
-        /**
-         * Hard limit for the ulimit type. This is the maximum allowed value.
-         */
-        hard: number | string;
-        /**
-         * Soft limit for the ulimit type. This is the value that's actually enforced.
-         */
-        soft: number | string;
-        /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` "^x-".
-         */
-        [k: string]: unknown;
-      };
-}
-/**
- * Configure a health check for the container to monitor its health status.
+ * Configuration options to determine whether the container is healthy.
  */
 export interface Healthcheck {
   /**
@@ -1959,13 +1700,13 @@ export interface Healthcheck {
   [k: string]: unknown;
 }
 /**
- * Command to execute when a change is detected and action is sync+exec.
+ * Configuration for service lifecycle hooks, which are commands executed at specific points in a container's lifecycle.
  */
 export interface ServiceHook {
   /**
    * Command to execute as part of the hook.
    */
-  command: null | string | string[];
+  command: Command;
   /**
    * User to run the command as.
    */
@@ -1979,67 +1720,11 @@ export interface ServiceHook {
    */
   working_dir?: string;
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Environment variables for the command.
    */
-  environment?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  environment?: ListOrDict;
   /**
    * This interface was referenced by `ServiceHook`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   *
-   * This interface was referenced by `ServiceHook1`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown;
-}
-/**
- * Configuration for service lifecycle hooks, which are commands executed at specific points in a container's lifecycle.
- */
-export interface ServiceHook1 {
-  /**
-   * Command to execute as part of the hook.
-   */
-  command: null | string | string[];
-  /**
-   * User to run the command as.
-   */
-  user?: string;
-  /**
-   * Whether to run the command with extended privileges.
-   */
-  privileged?: boolean | string;
-  /**
-   * Working directory for the command.
-   */
-  working_dir?: string;
-  /**
-   * Either a dictionary mapping keys to values, or a list of strings.
-   */
-  environment?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
-  /**
-   * This interface was referenced by `ServiceHook`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   *
-   * This interface was referenced by `ServiceHook1`'s JSON-Schema definition
    * via the `patternProperty` "^x-".
    */
   [k: string]: unknown;
@@ -2047,8 +1732,7 @@ export interface ServiceHook1 {
 /**
  * Language Model for the Compose application.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+ * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
  */
 export interface Model {
   /**
@@ -2073,8 +1757,7 @@ export interface Model {
 /**
  * Secret configuration for the Compose application.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+ * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
  */
 export interface Secret {
   /**
@@ -2103,19 +1786,9 @@ export interface Secret {
         [k: string]: unknown;
       };
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Add metadata to the secret using labels.
    */
-  labels?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  labels?: ListOrDict;
   /**
    * Specify which secret driver should be used for this secret.
    */
@@ -2125,8 +1798,7 @@ export interface Secret {
    */
   driver_opts?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.+$".
+     * This interface was referenced via the `patternProperty` "^.+$".
      */
     [k: string]: string | number;
   };
@@ -2143,8 +1815,7 @@ export interface Secret {
 /**
  * Config configuration for the Compose application.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z0-9._-]+$".
+ * This interface was referenced via the `patternProperty` "^[a-zA-Z0-9._-]+$".
  */
 export interface Config {
   /**
@@ -2171,26 +1842,16 @@ export interface Config {
     | string
     | {
         /**
-         * @deprecated
          * Specifies the name of the external config. Deprecated: use the 'name' property instead.
+         * @deprecated
          */
         name?: string;
         [k: string]: unknown;
       };
   /**
-   * Either a dictionary mapping keys to values, or a list of strings.
+   * Add metadata to the config using labels.
    */
-  labels?:
-    | {
-        /**
-         * Value for the key, which can be a string, number, boolean, or null.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".+".
-         */
-        [k: string]: string | number | boolean | null;
-      }
-    | string[];
+  labels?: ListOrDict;
   /**
    * Driver to use for templating the config's value.
    */
